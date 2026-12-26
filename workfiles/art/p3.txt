@@ -1,0 +1,6 @@
+Use your built-in image generation tool only (included plan usage, no API key, no scripts that draw). For each item, EDIT the named existing PNG in the current directory, keeping composition, camera, people, objects and painted style in exactly the same position. The whole city is in a BLACKOUT, so every electric lamp, wall light, ceiling light, screen, street lamp and lit window named or visible must be OFF and dark, including windows seen outside. Only the sources I name still give light, and they are cold white, except real flames. Rooms must stay readable by faint blue moonlight. No text. Save with the exact name. Do not use subagents. Reply only with file names.
+1) marisol.png -> marisol-dark.png: also change the nurse to modern plain scrubs and a cardigan with no cap, hair tied. Only the small pale green ventilator screen and one cold white battery lantern on the trolley give light.
+2) marisol.png -> marisol-lit.png: NOT a blackout for this one: same nurse in modern plain scrubs and cardigan with no cap, warm amber lamps on.
+3) june.png -> june-dark.png: only the phone gives light.
+4) grace.png -> grace-dark.png: only the battery lantern on the table gives light, cold white.
+5) bram.png -> bram-dark.png: only the flashlight gives light.
