@@ -62,7 +62,7 @@ export class UI {
     $('#actions').append(b); this.acts.set(id, a);
   }
   clear() { this.goal(null); this.caption(null); this.clearAsk(); for (const t of [...this.timers]) t.end(); for (const k of [...this.acts.keys()]) this.action(k, null); this.route = false; this.panel(null); }
-  panel(html) { const p = $('#panel'); p.innerHTML = html || ''; p.classList.toggle('show', !!html); return p; }
+  panel(html) { const p = $('#panel'); p.innerHTML = html || ''; p.classList.toggle('show', !!html); document.body.classList.toggle('paneled', !!html); document.body.style.setProperty('--pan', p.offsetHeight + 'px'); return p; }
   async card(time, title, n) { const c = $('#card'); c.innerHTML = `<b>${time}</b><span>${title}</span>`; c.classList.add('show'); }
   uncard() { $('#card').classList.remove('show'); }
 }

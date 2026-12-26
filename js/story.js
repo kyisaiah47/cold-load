@@ -58,7 +58,7 @@ async function blackStart(g) {
   await g.ask([['whole', "It's the whole city, Dana."], ['only', "I can't see one light from here."]]);
   await g.say('dana', "Okay. Then it's you and me and whoever's awake.");
   await g.say('dana', "The line to Regional is on the ground up in the pass. Nobody can start us from outside, so Tidewater has to start itself.");
-  g.look('plant', 1.35, 3);
+  g.look('plant', 1.35, 3); g.fx('tone');
   await g.say('dana', "Hold the gate open and listen. There's a tone in the desk, sixty cycles. Bring the machine up until it sounds like the tone, then let go.");
   g.goal('Hold the gate. Let go when the machine matches the tone at 60.');
   await g.spinUp();
@@ -102,7 +102,8 @@ async function whoWaits(g) {
   g.goal('Dana is on the hospital line. Wait for two clicks, then close St. Brennan\'s.');
   let early = false;
   g.onEarly = () => { early = true; };
-  await g.untilOr(() => early, 7); if (!early) { g.clicks(1); await g.untilOr(() => early, 9); }
+  g.dread(.55); g.fx('saw');
+  await g.untilOr(() => early, 4.2); if (!early) { g.dread(.8); g.clicks(1); await g.untilOr(() => early, 2.4); if (!early) { g.fx('saw'); await g.untilOr(() => early, 3.6); } }
   if (early) {
     m.early = true; g.fx('arc'); await g.wait(1.2);
     await g.say('dana', "Open! Open it! That was my line.");
@@ -113,7 +114,7 @@ async function whoWaits(g) {
   g.onEarly = null; sim.b.hospital.line = 'ok'; g.clicks(2);
   g.goal('Two clicks. Dana is clear. Close St. Brennan\'s.');
   await g.until(() => lit(g, 'hospital') && sim.b.hospital.since > 3 && sim.f > 59.3);
-  g.goal(null);
+  g.goal(null); g.relief();
   if (m.number === '5') await g.say('marisol', "You said five. It was seven. I squeezed a bag by hand for the difference. Next time give me the ugly number.");
   else if (m.number === '10') await g.say('marisol', "You said ten and it was seven. I'll take that all night long.");
   else await g.say('marisol', "It was seven minutes. Thank you for not making one up.");
@@ -154,7 +155,7 @@ async function whoWaits(g) {
     await g.tick();
     if (!m.milo) {
       if (up) {
-        m.milo = 'safe'; tj.end(); g.goal(m.ines ? null : 'Now hold Alder Street lit. Drop others to make room.');
+        m.milo = 'safe'; tj.end(); g.relief(); g.goal(m.ines ? null : 'Now hold Alder Street lit. Drop others to make room.');
         await g.say('june', "It moved! The doors are, hang on. Milo. Milo, come here.");
         await g.say('june', "He says it hummed. He wants to know if that was you.");
       } else if (tj.left <= 0) {
@@ -167,7 +168,7 @@ async function whoWaits(g) {
     }
     if (!m.ines) {
       if (held > 9 || m.tank) {
-        m.ines = 'safe'; tw.end(); g.action('sal', null); g.goal(m.milo ? null : 'Eastgate: seven seconds is enough. Drop others to make room.');
+        m.ines = 'safe'; tw.end(); g.relief(); g.action('sal', null); g.goal(m.milo ? null : 'Eastgate: seven seconds is enough. Drop others to make room.');
         if (m.tank) await g.say('walter', "There's a man at my door with a tank under his coat. I taught him fractions.");
         else { await g.say('walter', "Oh. There's the lamp. And there she goes, the machine, I can hear it breathing."); await g.say('walter', "It fills the little tank while it runs. So any time you can give us is a help."); }
         await g.say('walter', "Thank you. Who do I say thank you to?");
@@ -237,7 +238,7 @@ async function water(g) {
   const tb = g.timer('bram', 'Mains freezing', 60);
   g.goal('Close the Waterworks and keep it running.');
   const ok = await g.until(() => lit(g, 'water') && sim.b.water.since > 3, 60);
-  tb.end();
+  tb.end(); if (ok) g.relief();
   if (ok) await g.say('bram', "There's pressure. God, that's a good noise. Give me an hour of that, and then you can have it back.");
   else { m.burst = true; await g.say('bram', "That's the first one gone. I heard it go, under the street. Put me on anyway. Save the rest."); }
   g.unlock('oldtown'); g.look('oldtown', 1.25, 4);
@@ -351,7 +352,7 @@ async function october(g) {
     }
     if (tf && (wet >= 20 || tf.left <= 0)) {
       m.fire = wet >= 20 ? 'out' : 'burned'; tf.end(); tf = null; g.goal('Keep the homes above 45°F until morning. Take turns.');
-      if (m.fire === 'out') { g.map.fire = false; await g.say('bram', "That's got it. It took one kitchen. It was going to take the whole row."); }
+      if (m.fire === 'out') { g.relief(); g.map.fire = false; await g.say('bram', "That's got it. It took one kitchen. It was going to take the whole row."); }
       else { await g.say('bram', "It's through the roof. They got everybody out. They're standing in the road in blankets, watching it go."); g.map.fire = false; }
     }
     await coldCheck(g);
@@ -368,7 +369,7 @@ async function tag(g) {
   await g.wait(1.5);
   await g.say('dana', "Desk, Teo and I are on the Alder span. My tag's on the switch. That line belongs to me until I say so.");
   await g.ask([['yours', "It's yours. I won't touch it."]]);
-  await g.say('dana', "Good. Going quiet now. I need both hands.");
+  await g.say('dana', "Good. Going quiet now. I need both hands."); g.dread(.4);
   g.look(null, 1, 6);
   await g.wait(9);
   g.fx('crack'); await g.wait(.6); g.look('hospital', 1.4, 1.5);
@@ -407,7 +408,7 @@ async function tag(g) {
   g.goal(null); for (const k of ['call', 'ring', 'hot']) g.action(k, null);
   tm.end();
   if (hot) {
-    m.dana = 'dead'; g.route(false); sim.tempRate = 0; g.clockRun(.6, '05:20');
+    m.dana = 'dead'; g.dread(0); g.route(false); sim.tempRate = 0; g.clockRun(.6, '05:20');
     sim.b.hospital.line = 'ok'; sim.close('hospital'); g.fx('breaker'); await g.wait(.25);
     g.fx('arc'); g.look('alder', 1.5, 1); g.hush(26);
     await g.wait(6);
@@ -422,10 +423,10 @@ async function tag(g) {
     await g.wait(2);
     return;
   }
-  g.look('hospital', 1.3, 3); g.route('kept'); sim.tempRate = 0; g.clockRun(1.1, '05:20');
+  g.dread(0); g.look('hospital', 1.3, 3); g.route('kept'); sim.tempRate = 0; g.clockRun(1.1, '05:20');
   if (!lit(g, 'hospital')) { sim.b.hospital.line = 'ok'; for (const b of others()) sim.open(b.id); sim.close('hospital'); }
   if (m.hospital === 'lost') await g.say('marisol', "I had four. I have three. Don't say anything. Just keep it on.");
-  else { m.hospital = 'safe'; await g.say('marisol', "Lights. Lights. I have all four. I have all four of them."); }
+  else { m.hospital = 'safe'; g.relief(); await g.say('marisol', "Lights. Lights. I have all four. I have all four of them."); }
   g.look('alder', 1.35, 6); g.hush(9);
   await g.wait(8);
   g.clicks(2); await g.wait(2.2);

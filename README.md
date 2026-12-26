@@ -47,3 +47,5 @@ Code: MIT (see `LICENSE`). Fonts: Newsreader and Barlow Condensed, SIL Open Font
 
 ## Tests
 `BUILD=. node tools/bot.mjs good` plays the whole script without a browser. The other styles are `bad`, `hot` and `random`. All four reach the ending. The other files in `tools/` play the game in a real browser (they need Playwright) and make and check the voice lines.
+
+`tools/loud.mjs` and `tools/loud.py` measure how far each sound rises above the rest of the mix. `tools/mixwords.py` writes down the words heard in the full mix and lists any spoken line that gets lost in it. These are measurements. They do not say whether the sound is good; only a listener can.

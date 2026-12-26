@@ -42,7 +42,7 @@ export class Game {
       const key = hash(who + '|' + text), buf = this.speed === 1 ? await this.audio.load(key) : null; if (gen !== this.gen) throw new Stop();
       this.ui.caption(who, text); const s = this.speaking = { over: false, at: this.time };
       const least = text.length * .058 + 1.1; let voice = null;
-      if (buf) { voice = this.audio.speak(buf, this.via(who)); voice.done.then(() => { s.over = true; }); }
+      if (buf) { voice = this.audio.speak(buf, this.via(who), who, { on: who === 'bram' ? this.sim.b.water.bright > .5 : who === 'walter' && this.sim.b.alder.bright > .5 && this.m.ines === 'safe' && !this.m.tank }); voice.done.then(() => { s.over = true; }); }
       try { await this.hold(() => s.over || (!buf && this.time - s.at > least)); } finally { voice?.stop(); this.speaking = null; }
       const q = this.time; await this.hold(() => this.time - q > .35);
       this.ui.caption(null); await this.hold(() => this.time - q > .5);
@@ -58,9 +58,13 @@ export class Game {
   // world --------------------------------------------------------------
   look(id, z, s) { this.map.look(id, z, s); }
   music(m) { this.audio.setMood(m); }
+  dread(v) { this.dreadV = v; }
+  relief() { this.dreadV = 0; this.audio.relief(); }
+  // how close somebody is to running out of time, 0 to 1
+  get pressure() { let v = this.dreadV || 0; for (const t of this.ui.timers) v = Math.max(v, .35 + .6 * (1 - Math.max(0, t.left) / t.total)); return v; }
   motif(big) { this.audio.playTune(big); }
   hush(s) { this.audio.hush(s); }
-  fx(n) { this.audio.sfx(n); if (n === 'arc' || n === 'surge') this.map.flash = n === 'arc' ? .8 : .35; if (n === 'arc') this.ui.sound?.('An electric arc'); if (n === 'crack') this.ui.sound?.('Something heavy cracks'); if (n === 'elevator') this.ui.sound?.('An elevator motor starts'); }
+  fx(n) { this.audio.sfx(n); if (n === 'arc' || n === 'surge') this.map.flash = n === 'arc' ? .8 : .35; if (n === 'arc') this.ui.sound?.('An electric arc'); if (n === 'crack') this.ui.sound?.('Something heavy cracks'); if (n === 'elevator') this.ui.sound?.('An elevator motor starts'); if (n === 'saw') this.ui.sound?.('A hand saw, over the radio'); }
   clicks(n) { this.audio.clicks(n); this.ui.clicks?.(n); }
   async ring() { this.ui.ringing?.(true); this.audio.ring(2); await this.wait(2.6); this.ui.ringing?.(false); }
   unlock(id) { const b = this.sim.b[id]; if (!b.shown) { b.shown = true; b.locked = false; this.ui.fresh?.(id); } }
@@ -85,7 +89,7 @@ export class Game {
     if (b.line === 'work' && this.onEarly) { this.onEarly(); return; }
     if (b.line !== 'ok') { this.audio.sfx('deny'); this.ui.note(b.line === 'tag' ? "Dana's tag is on that line. It isn't yours to close." : b.line === 'work' ? 'Dana is on that line.' : 'That line is on the ground.', true); return; }
     if (!s.running) { this.audio.sfx('deny'); this.ui.note('Nothing is turning yet.'); return; }
-    s.close(id); this.audio.sfx('breaker'); this.ui.jolt?.(id);
+    s.close(id); this.audio.sfx('breaker'); this.audio.sfx('lit', id); this.ui.jolt?.(id);
   }
   spinUp() { return this.ui.spinUp(); }
   sync() { return this.ui.sync(); }
@@ -105,7 +109,7 @@ export class Game {
       for (const id in u.t || {}) { s.b[id].t = had ? Math.max(i > 3 ? 30 : u.t[id] - 5, Math.min(i > 3 ? 67 : 56, t[id])) : u.t[id]; if (!s.b[id].on) s.b[id].cold = .7; }
       s.gen = s.load(); if (this.m.walk ) s.b.eastgate.empty = true;
     }
-    s.easy = this.easy; this.ui.temps(i >= 3); this.tie(false); this.route(i === 5 && this.m.dana === 'safe' ? 'kept' : false); this.map.fire = false; this.map.dawn = this.map.dawnTo = 0; this.storm([.35, .4, .5, .9, .7, .2][i]); this.ui.refresh();
+    this.dreadV = 0; s.easy = this.easy; this.ui.temps(i >= 3); this.tie(false); this.route(i === 5 && this.m.dana === 'safe' ? 'kept' : false); this.map.fire = false; this.map.dawn = this.map.dawnTo = 0; this.storm([.35, .4, .5, .9, .7, .2][i]); this.ui.refresh();
   }
   async play(from = 0, m = {}) {
     this.stop(); const gen = this.gen; this.m = structuredClone(m); this.lastTrip = -99;

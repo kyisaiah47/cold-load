@@ -69,9 +69,9 @@ addEventListener('resize', () => ui.reink?.());
 
 // the night played back: the city, the paper and the music, in under a minute ----
 async function playBack(night) {
-  if (show) return; await audio.start(); const e = $('#end'), box = $('#replay'); e.hidden = true; box.hidden = false; ui.cinema = true; ui.route = false; ui.tieOn = false; map.fire = false; map.cam = { x: 887, y: 443, z: 1 }; map.to = { ...map.cam }; map.dawn = map.dawnTo = 0; body.classList.add('replaying');
-  audio.tempo = 2.4; audio.beat = 0; audio.due = []; const stop = audio.record(); show = { night, t: 0, len: night.secs(), tail: 8, clock: '' };
-  await new Promise(ok => { show.done = ok; $('#stopR').onclick = ok; }); const full = show.t >= show.len; show = null; audio.tempo = 1; audio.due = []; audio.setMood('dawn'); audio.motifOn = 0; body.classList.remove('replaying'); box.hidden = true; e.hidden = false; map.dawnTo = 1; ui.reink?.();
+  if (show) return; await audio.start(); const e = $('#end'), box = $('#replay'); e.hidden = true; box.hidden = false; const desk = !ui.cinema; ui.console(false); ui.route = false; ui.tieOn = false; map.fire = false; map.cam = { x: 887, y: 443, z: 1 }; map.to = { ...map.cam }; map.dawn = map.dawnTo = 0; body.classList.add('replaying');
+  audio.tenseTo = audio.tense = 0; audio.leave(); audio.tempo = 2.4; audio.beat = 0; audio.due = []; const stop = audio.record(); show = { night, t: 0, len: night.secs(), tail: 8, clock: '' };
+  await new Promise(ok => { show.done = ok; $('#stopR').onclick = ok; }); const full = show.t >= show.len; show = null; audio.tempo = 1; audio.due = []; audio.setMood('dawn'); audio.motifOn = 0; body.classList.remove('replaying'); box.hidden = true; e.hidden = false; if (desk) ui.console(true); map.dawnTo = 1; ui.reink?.();
   const got = await stop?.(); if (got?.blob.size && full) { const a = $('#keepS'); a.hidden = false; a.href = URL.createObjectURL(got.blob); a.download = 'my-night-in-port-corran.' + got.ext; $('#hear').textContent = 'Hear it again'; }
 }
 function replayFrame(dt) {
@@ -87,9 +87,9 @@ const openMade = () => { const from = $('#end').hidden ? null : $('#end'); if (f
 
 // start, leave, pause ---------------------------------------------------------
 async function begin(i, m) {
-  body.classList.remove('titling'); $('#end').hidden = true; await audio.start(); for (const k in audio.vol) audio.setVol(k, audio.vol[k]); playing = true; last = performance.now(); setPaused(false); document.activeElement?.blur(); g.play(i, m);
+  body.classList.remove('titling'); $('#end').hidden = true; await audio.start(); for (const k in audio.vol) audio.setVol(k, audio.vol[k]); playing = true; last = performance.now(); setPaused(false); document.activeElement?.blur(); audio.quiet(); g.play(i, m);
 }
-function leave() { g.stop(); playing = false; g.sim.reset(); audio.setMood('off'); ui.console(false); ui.uncard(); body.classList.add('titling'); front(); }
+function leave() { audio.quiet(); g.stop(); playing = false; g.sim.reset(); audio.setMood('off'); ui.console(false); ui.uncard(); body.classList.add('titling'); front(); }
 function front() {
   const s = Game.saved(), c = $('#cont'), nav = $('#chaps'); c.hidden = !(s && s.at > 0); if (s?.at > 0) { c.textContent = `Go on from ${CHAPTERS[s.at].time}, ${CHAPTERS[s.at].title}`; c.onclick = () => begin(s.at, s.snaps[s.at]); $('#play').textContent = 'Start the night again'; } else $('#play').textContent = 'Sit down at the desk';
   const have = s ? Object.keys(s.snaps).map(Number) : []; nav.hidden = have.length < 2; nav.innerHTML = ''; for (const i of have) { const b = document.createElement('button'); b.innerHTML = `<b>${CHAPTERS[i].time}</b>${CHAPTERS[i].title}`; b.onclick = () => begin(i, s.snaps[i]); nav.append(b); }
@@ -117,5 +117,5 @@ cv.onpointerup = e => { if (down && down.d < 8) { const r = cv.getBoundingClient
 
 // frame ------------------------------------------------------------------------------
 // draws every frame on a quick machine, and half as often once frames start arriving late
-const TEST = /[?&]test(?!=film)/.test(location.search); let clock = '', facet = 0, wait = 0, avg = .016, slow = false; function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; if (about) { about(now); return; } if (show) { replayFrame(dt); return; } if (playing) g.frame(dt); if (!g.paused && !body.classList.contains('titling')) { avg += (dt - avg) * .02; if (!slow && avg > .024) { slow = true; map.dmax = 1; } wait += dt; if (wait >= (TEST ? .095 : slow ? .03 : 0)) { map.draw(g.sim, wait, ui); wait = 0; } ui.frame(g.sim); if (!ui.cinema) strip.draw(g.time, g.sim.f); if (g.clockText !== clock) $('#clock').textContent = clock = g.clockText; if (ui.who && (facet += dt) > .3) { facet = 0; ui.face(ui.who); } } if (audio.ctx && !g.paused && !(!playing && $('#end').hidden)) audio.update(g.sim, g.asking); }
+const TEST = /[?&]test(?!=film)/.test(location.search); let clock = '', facet = 0, wait = 0, avg = .016, slow = false; function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; if (about) { about(now); return; } if (show) { replayFrame(dt); return; } if (playing) g.frame(dt); if (!g.paused && !body.classList.contains('titling')) { avg += (dt - avg) * .02; if (!slow && avg > .024) { slow = true; map.dmax = 1; } wait += dt; if (wait >= (TEST ? .095 : slow ? .03 : 0)) { map.draw(g.sim, wait, ui); wait = 0; } ui.frame(g.sim); if (!ui.cinema) strip.draw(g.time, g.sim.f); if (g.clockText !== clock) $('#clock').textContent = clock = g.clockText; if (ui.who && (facet += dt) > .3) { facet = 0; ui.face(ui.who); } } if (audio.ctx && !g.paused && !(!playing && $('#end').hidden)) { audio.tenseTo = g.pressure; audio.update(g.sim, g.asking); } }
 map.load().then(() => requestAnimationFrame(frame)); front();
