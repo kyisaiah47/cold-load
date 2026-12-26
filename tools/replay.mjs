@@ -1,0 +1,12 @@
+// Opens the last page with a recorded night, plays it back, saves pictures and the music file. node tools/replay.mjs m.json out [phone]
+import { chromium } from './pw/node_modules/playwright-core/index.mjs'; import fs from 'fs';
+const [,, mf, out, view] = process.argv, phone = view === 'phone'; fs.mkdirSync(out, { recursive: true });
+const b = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-mac-arm64/chrome-headless-shell', args: ['--autoplay-policy=no-user-gesture-required'] });
+const c = await b.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 810 }, isMobile: phone, hasTouch: phone, acceptDownloads: true }), p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+await p.addInitScript(() => { const o = AudioParam.prototype.setTargetAtTime; AudioParam.prototype.setTargetAtTime = function (v, t, k) { if (![v, t, k].every(Number.isFinite)) throw new Error('BAD ' + [v, t, k] + ' ' + new Error().stack.split('\n').slice(2, 6).join(' <- ')); return o.call(this, v, t, k); }; });
+await p.goto((process.env.URL_ || 'http://127.0.0.1:8472/') + '?test'); await p.waitForTimeout(800); await p.click('#play'); await p.waitForTimeout(500);
+await p.evaluate(m => { const g = window.__g; g.stop(); g.m = m; g.sim.allOn(); g.map.dawn = g.map.dawnTo = 1; g.audio.setMood('dawn'); g.ui.ending(g); }, JSON.parse(fs.readFileSync(mf))); await p.waitForTimeout(3000); await p.screenshot({ path: out + '/end.jpg', type: 'jpeg', quality: 80 });
+const [d] = await Promise.all([p.waitForEvent('download'), p.click('#keep')]); await d.saveAs(out + '/' + d.suggestedFilename());
+await p.click('#hear'); for (const s of [6, 14, 24, 36, 46]) { const t = Date.now(); while (Date.now() - t < 1000 * (s - (globalThis.z || 0))) await p.waitForTimeout(100); globalThis.z = s; await p.screenshot({ path: `${out}/r${s}.jpg`, type: 'jpeg', quality: 80 }); }
+await p.waitForSelector('#keepS:not([hidden])', { timeout: 20000 }); const [m] = await Promise.all([p.waitForEvent('download'), p.click('#keepS')]); await m.saveAs(out + '/' + m.suggestedFilename()); await p.waitForTimeout(500); await p.screenshot({ path: out + '/after.jpg', type: 'jpeg', quality: 80 });
+console.log(fs.readdirSync(out).join(' '), errs.join('|') || 'no errors'); await b.close();

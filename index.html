@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>COLD LOAD</title>
+<meta name="description" content="One night at a power desk. An ice storm has put out a whole city, and you decide who gets the light back first. A game you play by listening.">
+<meta name="theme-color" content="#070c14">
+<meta property="og:type" content="website"><meta property="og:title" content="COLD LOAD"><meta property="og:description" content="One night at a power desk. An ice storm has put out a whole city, and you decide who gets the light back first."><meta property="og:url" content="https://coldload.pages.dev/"><meta property="og:image" content="https://coldload.pages.dev/a/cover.jpg"><meta property="og:image:alt" content="A frozen city at night, half of it lit. COLD LOAD."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://coldload.pages.dev/a/cover.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070c14'/%3E%3Crect x='13' y='7' width='6' height='18' fill='%23ffba5c'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="cinema titling">
+<main id="stage">
+  <canvas id="map" aria-label="The city of Port Corran, painted from above"></canvas>
+  <header id="top"><time id="clock">21:40</time><p id="goal" role="status"></p><div id="timers"></div><button id="menuB" aria-label="Pause and settings">Pause</button></header>
+  <div id="card"></div>
+  <p id="note" role="status"></p>
+  <p id="sound" aria-live="polite"></p>
+  <div id="clickcue" aria-hidden="true"><i></i><i></i></div>
+  <section id="talk">
+    <div id="caller"><img id="face" alt=""><div class="tx"><p class="id"><b id="who"></b><span id="job"></span></p><p id="line" aria-live="polite"></p></div></div>
+    <div id="actions"></div>
+    <div id="choices"></div>
+  </section>
+  <div id="panel"></div>
+</main>
+<section id="console" aria-label="The desk">
+  <div id="meter"><svg viewBox="0 0 200 112" aria-hidden="true"><path id="zlow"/><path id="zok"/><g id="ticks"></g><g id="needle"><path d="M100 96L100 20"/></g><circle cx="100" cy="96" r="6"/></svg><p><b id="hz">60.00</b><span>Hz</span></p></div>
+  <div id="load"><p><span id="loadtext"></span><em>on the machine</em></p><div id="bar"><b id="cap"></b></div></div>
+  <canvas id="strip" role="img" aria-label="Paper chart. The red pen follows the grid frequency, and each lit street marks the notes it plays."></canvas>
+  <div id="breakers"></div>
+</section>
+<div id="title">
+  <div class="in">
+    <h1>COLD LOAD</h1>
+    <p class="lede">January. Ice has put out a whole city. One machine still turns, and you are the only one at the desk.</p>
+    <div class="go"><button id="play" class="big">Sit down at the desk</button><button id="cont" class="big" hidden></button></div>
+    <p class="hp">Headphones, please. You play this one by ear. About 20 minutes.</p>
+    <button class="line" id="how">How it was made</button>
+    <nav id="chaps" hidden aria-label="Chapters"></nav>
+    <p class="fine">Contains loud electrical sounds, a blackout, illness and possible death. A few single bright flashes, no strobing. Every important sound is also shown.</p>
+  </div>
+</div>
+<dialog id="menu"><form method="dialog"><h2>Paused</h2>
+  <label>Voices<input type="range" id="v-voice" min="0" max="1.2" step=".05"></label>
+  <label>Music and hum<input type="range" id="v-music" min="0" max="1.2" step=".05"></label>
+  <label>Sounds<input type="range" id="v-fx" min="0" max="1.2" step=".05"></label>
+  <label class="ck"><input type="checkbox" id="easy"><span>Gentler night<small>Slower countdowns, and the machine forgives more</small></span></label>
+  <div class="row"><button value="go" class="big">Back to the desk</button><button value="again">Restart this chapter</button><button value="quit">Leave the desk</button></div>
+</form></dialog>
+<div id="replay" hidden><time></time><button id="stopR">Stop</button><canvas aria-hidden="true"></canvas></div>
+<div id="end" hidden></div>
+<div id="made" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
